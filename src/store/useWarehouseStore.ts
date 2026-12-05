@@ -62,6 +62,10 @@ interface WarehouseState {
   initWarehouse: () => void;
   // 액션: 박스 입고 (셀에 추가)
   addBoxToCell: (cellId: number, box: Box) => void;
+  // 액션: 새로운 화물 이동 시작 (입고 단계)
+  addShipment: (shipment: Shipment) => void;
+  // 액션: 여러 화물을 한 번에 추가 (배치 처리용)
+  addShipments: (shipments: Shipment[]) => void;
   // 액션: 박스 출고 (셀에서 제거 - FIFO)
   removeBoxFromCell: (cellId: number) => Box | null;
   // 액션: 화물 이동 상태 업데이트
@@ -110,6 +114,32 @@ export const useWarehouseStore = create<WarehouseState>((set) => ({
     });
   },
 
+  addShipment: (shipment) => {
+    set((state) => ({
+      activeShipments: [...state.activeShipments, shipment],
+      stageCounts: {
+        ...state.stageCounts,
+        [shipment.stage]: state.stageCounts[shipment.stage] + 1,
+      },
+    }));
+  },
+
+  addShipments: (shipments) => {
+    set((state) => {
+      const newShipments = [...state.activeShipments, ...shipments];
+      const newStageCounts = { ...state.stageCounts };
+      
+      shipments.forEach(s => {
+        newStageCounts[s.stage] = (newStageCounts[s.stage] || 0) + 1;
+      });
+
+      return {
+        activeShipments: newShipments,
+        stageCounts: newStageCounts,
+      };
+    });
+  },
+
   removeBoxFromCell: (cellId) => {
     let removedBox: Box | null = null;
     set((state) => {
@@ -132,17 +162,37 @@ export const useWarehouseStore = create<WarehouseState>((set) => ({
   },
 
   updateShipmentStage: (shipmentId, stage) => {
-    set((state) => ({
-      activeShipments: state.activeShipments.map((s) => 
-        s.id === shipmentId ? { ...s, stage } : s
-      ),
-    }));
+    set((state) => {
+      const shipment = state.activeShipments.find((s) => s.id === shipmentId);
+      if (!shipment || shipment.stage === stage) return state;
+
+      const prevStage = shipment.stage;
+      return {
+        activeShipments: state.activeShipments.map((s) =>
+          s.id === shipmentId ? { ...s, stage } : s
+        ),
+        stageCounts: {
+          ...state.stageCounts,
+          [prevStage]: Math.max(0, state.stageCounts[prevStage] - 1),
+          [stage]: state.stageCounts[stage] + 1,
+        },
+      };
+    });
   },
 
   removeShipment: (shipmentId) => {
-    set((state) => ({
-      activeShipments: state.activeShipments.filter((s) => s.id !== shipmentId),
-    }));
+    set((state) => {
+      const shipment = state.activeShipments.find((s) => s.id === shipmentId);
+      if (!shipment) return state;
+
+      return {
+        activeShipments: state.activeShipments.filter((s) => s.id !== shipmentId),
+        stageCounts: {
+          ...state.stageCounts,
+          [shipment.stage]: Math.max(0, state.stageCounts[shipment.stage] - 1),
+        },
+      };
+    });
   },
 
   incrementTotalOutgoing: () => {
@@ -154,25 +204,34 @@ export const useWarehouseStore = create<WarehouseState>((set) => ({
  * 테스트용 데이터 주입 함수
  */
 export const injectTestData = () => {
-  const { initWarehouse, addBoxToCell } = useWarehouseStore.getState();
+  const { initWarehouse, addBoxToCell, addShipment } = useWarehouseStore.getState();
   
   initWarehouse();
 
-  const testBoxes: Box[] = [
-    { id: "t1", category: "crops", temperature: "chilled", createdAt: Date.now() },
-    { id: "t2", category: "seafood", temperature: "frozen", createdAt: Date.now() + 1 },
-    { id: "t3", category: "crops", temperature: "chilled", createdAt: Date.now() + 2 },
-    { id: "t4", category: "seafood", temperature: "frozen", createdAt: Date.now() + 3 },
+  // 1. 먼저 셀에 박스 몇 개를 미리 채워둡니다 (보관 상태 시뮬레이션)
+  const existingBoxes: Box[] = [
+    { id: "e1", category: "crops", temperature: "chilled", createdAt: Date.now() },
+    { id: "e2", category: "seafood", temperature: "frozen", createdAt: Date.now() + 1 },
   ];
+  
+  existingBoxes.forEach((box) => addBoxToCell(0, box));
 
-  // 0번 셀에 박스 4개 순차적 적재
-  testBoxes.forEach((box, index) => {
-    setTimeout(() => {
-      addBoxToCell(0, box);
-    }, index * 500);
-  });
+  // 2. 새로운 화물이 입고되는 애니메이션 트리거 (시각적 확인을 위해 1초 뒤 실행)
+  setTimeout(() => {
+    const newBox: Box = {
+      id: `new-box-${Date.now()}`,
+      category: "seafood",
+      temperature: "frozen",
+      createdAt: Date.now(),
+    };
 
-  // 1번 셀에 박스 2개 적재
-  addBoxToCell(1, testBoxes[0]);
-  addBoxToCell(1, testBoxes[1]);
+    const shipment: Shipment = {
+      id: `ship-${Date.now()}`,
+      box: newBox,
+      stage: 'incoming',
+      position: { x: -50, y: 200 }, // 화면 왼쪽 밖
+    };
+
+    addShipment(shipment);
+  }, 1000);
 };
