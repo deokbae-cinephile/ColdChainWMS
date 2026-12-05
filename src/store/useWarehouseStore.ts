@@ -89,15 +89,36 @@ export const useWarehouseStore = create<WarehouseState>((set) => ({
   },
 
   initWarehouse: () => {
-    // 2x2 격자 셀 초기화 (총 4개)
-    set({
-      cells: Array.from({ length: 4 }, (_, i) => ({
-        id: i,
-        boxes: [],
-        temperature: 'off',
-      })),
-    });
-  },
+  import { useWarehouseStore } from "@/store/useWarehouseStore";
+
+/**
+ * 창고의 초기 상태를 설정하기 위해 테스트용 데이터를 주입합니다.
+ */
+export const injectTestData = () => {
+  const { initWarehouse, addBoxToCell } = useWarehouseStore();
+  
+  initWarehouse();
+
+  // 테스트용 박스 데이터 생성
+  const testBoxes = [
+    { id: "test-1", category: "crops" as const, temperature: "chilled" as const, createdAt: Date.now() },
+    { id: "test-2", category: "seafood" as const, temperature: "frozen" as const, createdAt: Date.now() + 1 },
+    { id: "test-3", category: "crops" as const, temperature: "chilled" as const, createdAt: Date.now() + 2 },
+    { id: "test-4", category: "seafood" as const, temperature: "frozen" as const, createdAt: Date.now() + 3 },
+  ];
+
+  // 0번 셀에 박스 4개 적재
+  testBoxes.forEach((box, index) => {
+    // 약간의 지연을 주어 순차적으로 들어오는 느낌을 줌 (실제 시뮬레이션은 아님)
+    setTimeout(() => {
+      addBoxToCell(0, box);
+    }, index * 500);
+  });
+
+  // 1번 셀에 박스 2개 적재
+  addBoxToCell(1, testBoxes[0]);
+  addBoxToCell(1, testBoxes[1]);
+};
 
   addBoxToCell: (cellId, box) => {
     set((state) => {

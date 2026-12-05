@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import { WarehouseCanvas } from "@/components/warehouse/WarehouseCanvas";
+import { injectTestData } from "@/store/useWarehouseStore";
 
 /**
  * HeaderStatus: 5단계별 실시간 박스 수 및 누적 출고량을 표시하는 컴포넌트입니다.
@@ -76,6 +77,11 @@ function OrderPanel() {
  * 전체 화면을 사용하며 상하 스크롤이 없는 구조로 설계되었습니다.
  */
 export default function WarehousePage() {
+  // 테스트를 위해 마운트 시 데이터 주입
+  useEffect(() => {
+    injectTestData();
+  }, []);
+
   return (
     <main className="relative w-full h-full bg-slate-100 overflow-hidden flex flex-col">
       {/* 상단 우측 단계 현황판 */}
