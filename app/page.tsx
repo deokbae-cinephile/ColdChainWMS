@@ -1,31 +1,7 @@
 "use client";
 
 import React from "react";
-
-/**
- * WarehousePage: WMS 서비스의 메인 페이지 컴포넌트입니다.
- * 전체 화면을 사용하며 상하 스크롤이 없는 구조로 설계되었습니다.
- */
-export default function WarehousePage() {
-  return (
-    <main className="relative w-full h-full bg-slate-100 overflow-hidden flex flex-col">
-      {/* 상단 우측 단계 현황판 */}
-      <div className="absolute top-4 right-4 z-10">
-        <HeaderStatus />
-      </div>
-
-      {/* 중심부 창고 시각화 영역 */}
-      <div className="flex-1 relative overflow-hidden">
-        <WarehouseCanvas />
-      </div>
-
-      {/* 하단 우측 주문 입력 영역 */}
-      <div className="absolute bottom-4 right-4 z-10">
-        <OrderPanel />
-      </div>
-    </main>
-  );
-}
+import { WarehouseCanvas } from "@/components/warehouse/WarehouseCanvas";
 
 /**
  * HeaderStatus: 5단계별 실시간 박스 수 및 누적 출고량을 표시하는 컴포넌트입니다.
@@ -63,28 +39,6 @@ function HeaderStatus() {
 }
 
 /**
- * WarehouseCanvas: 창고의 셀과 화물 이동 경로가 시각화되는 메인 캔버스 영역입니다.
- */
-function WarehouseCanvas() {
-  return (
-    <div className="w-full h-full flex items-center justify-center p-10">
-      {/* 2x2 격자 형태의 셀 구조 (임시 구현) */}
-      <div className="grid grid-cols-2 grid-rows-2 gap-8 w-full max-w-4xl aspect-square">
-        {[...Array(4)].map((_, i) => (
-          <div 
-            key={i} 
-            className="bg-white border-4 border-slate-300 rounded-2xl shadow-inner flex items-center justify-center relative overflow-hidden"
-          >
-            <span className="text-slate-300 font-black text-4xl opacity-20">CELL {i + 1}</span>
-            {/* 여기에 BoxStack 및 TemperatureIndicator가 들어갈 예정입니다. */}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/**
  * OrderPanel: 품목 및 수량을 선택하여 주문을 넣는 컨트롤 패널입니다.
  */
 function OrderPanel() {
@@ -114,5 +68,30 @@ function OrderPanel() {
         </button>
       </div>
     </div>
+  );
+}
+
+/**
+ * WarehousePage: WMS 서비스의 메인 페이지 컴포넌트입니다.
+ * 전체 화면을 사용하며 상하 스크롤이 없는 구조로 설계되었습니다.
+ */
+export default function WarehousePage() {
+  return (
+    <main className="relative w-full h-full bg-slate-100 overflow-hidden flex flex-col">
+      {/* 상단 우측 단계 현황판 */}
+      <div className="absolute top-4 right-4 z-10">
+        <HeaderStatus />
+      </div>
+
+      {/* 중심부 창고 시각화 영역 */}
+      <div className="flex-1 relative overflow-hidden">
+        <WarehouseCanvas />
+      </div>
+
+      {/* 하단 우측 주문 입력 영역 */}
+      <div className="absolute bottom-4 right-4 z-10">
+        <OrderPanel />
+      </div>
+    </main>
   );
 }
