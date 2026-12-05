@@ -11,31 +11,31 @@ function HeaderStatus() {
   return (
     <div className="bg-white/80 backdrop-blur-md p-4 rounded-xl shadow-lg border border-slate-200 flex gap-4 text-sm font-bold">
       <div className="flex flex-col items-center">
-        <span className="text-slate-500 text-xs">입고</span>
+        <span className="text-slate-500 text-xs">입고</span >
         <span>0</span>
-      </div>
+      </div >
       <div className="flex flex-col items-center">
-        <span className="text-slate-500 text-xs">보관</span>
+        <span className="text-slate-500 text-xs">보관</span >
         <span>0</span>
-      </div>
+      </div >
       <div className="flex flex-col items-center">
-        <span className="text-slate-500 text-xs">피킹</span>
+        <span className="text-slate-500 text-xs">피킹</span >
         <span>0</span>
-      </div>
+      </div >
       <div className="flex flex-col items-center">
-        <span className="text-slate-500 text-xs">패킹</span>
+        <span className="text-slate-500 text-xs">패킹</span >
         <span>0</span>
-      </div>
+      </div >
       <div className="flex flex-col items-center">
-        <span className="text-slate-500 text-xs">출고</span>
+        <span className="text-slate-500 text-xs">출고</span >
         <span>0</span>
-      </div>
+      </div >
       <div className="w-px h-full bg-slate-200 mx-2" />
       <div className="flex flex-col items-center">
-        <span className="text-slate-500 text-xs">누적 출고</span>
+        <span className="text-slate-500 text-xs">누적 출고</span >
         <span className="text-blue-600">0</span>
-      </div>
-    </div>
+      </div >
+    </div >
   );
 }
 
@@ -45,7 +45,7 @@ function HeaderStatus() {
 function OrderPanel() {
   return (
     <div className="bg-white/80 backdrop-blur-md p-6 rounded-2xl shadow-2xl border border-slate-200 w-80">
-      <h2 className="text-lg font-bold mb-4 text-slate-800">📦 주문 입력</h2>
+      <h2 className="text-lg font-bold mb-4 text-slate-800">📦 주문 입력</h2 >
       <div className="space-y-4">
         <div>
           <label className="block text-xs font-medium text-slate-500 mb-1">품목 선택</label>
@@ -53,7 +53,7 @@ function OrderPanel() {
             <option value="crops">농작물</option>
             <option value="seafood">수산물</option>
           </select>
-        </div>
+        </div >
         <div>
           <label className="block text-xs font-medium text-slate-500 mb-1">수량 (1~50박스)</label>
           <input 
@@ -63,12 +63,12 @@ function OrderPanel() {
             defaultValue="10" 
             className="w-full p-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none" 
           />
-        </div>
+        </div >
         <button className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold transition-colors shadow-lg active:scale-95">
           주문하기
         </button>
-      </div>
-    </div>
+      </div >
+    </div >
   );
 }
 
@@ -87,17 +87,17 @@ export default function WarehousePage() {
       {/* 상단 우측 단계 현황판 */}
       <div className="absolute top-4 right-4 z-10">
         <HeaderStatus />
-      </div>
+      </div >
 
       {/* 중심부 창고 시각화 영역 */}
       <div className="flex-1 relative overflow-hidden">
         <WarehouseCanvas />
-      </div>
+      </div >
 
       {/* 하단 우측 주문 입력 영역 */}
       <div className="absolute bottom-4 right-4 z-10">
         <OrderPanel />
-      </div>
+      </div >
     </main>
   );
 }
