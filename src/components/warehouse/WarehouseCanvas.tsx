@@ -5,6 +5,7 @@ import { useWarehouseStore } from "@/store/useWarehouseStore";
 import gsap from "gsap";
 import { Cell } from "./Cell";
 import { MovingBox } from "./MovingBox";
+import { getCenterPosition, calculatePath } from "@/utils/geometry";
 
 /**
  * WarehouseCanvas: 창고의 셀과 화물 이동 경로가 시각화되는 메인 캔버스 영역입니다.
@@ -21,41 +22,50 @@ export const WarehouseCanvas: React.FC = () => {
   // 애니메이션 엔진
   useEffect(() => {
     activeShipments.forEach((shipment) => {
+      // 입고(incoming) 단계인 경우에만 애니메이션 실행
       if (shipment.stage === 'incoming') {
-        const targetCellElement = cellRefs.current.get(0); // 테스트를 위해 0번 셀 타겟
+        // 목적지 셀 ID 결정 (현재는 0번으로 고정되어 있으나, 향후 shipment.targetCellId 등으로 확장 가능)
+        const targetCellId = 0; 
+        const targetCellElement = cellRefs.current.get(targetCellId);
         
-        if (!targetCellElement) return;
+        if (!targetCellElement || !containerRef.current) return;
 
-        // 실제 DOM 요소의 위치를 가져와서 중심 좌표 계산
-        const rect = targetCellElement.getBoundingClientRect();
-        const containerRect = containerRef.current?.getBoundingClientRect();
+        // 1. 목적지 셀의 중심 좌표 계산
+        const targetPos = getCenterPosition(targetCellElement, containerRef.current);
+        // 시작 위치 (현재 shipment.position)
+        const startPos = { x: shipment.position.x, y: shipment.position.y };
 
-        if (!containerRect) return;
+        // 2. 경로 생성 (L자형)
+        const path = calculatePath(startPos, targetPos);
 
-        // 컨테이너 기준 상대 좌표 계산
-        const targetX = rect.left - containerRect.left + rect.width / 2;
-        const targetY = rect.top - containerRect.top + rect.height / 2;
-
+        // 3. GSAP 타임라인 생성
         const tl = gsap.timeline({
           onComplete: () => {
-            addBoxToCell(0, shipment.box);
+            // 도착 시 셀에 박스 추가 및 상태 업데이트
+            addBoxToCell(targetCellId, shipment.box);
             updateShipmentStage(shipment.id, 'storage');
             removeShipment(shipment.id);
           }
         });
 
-        tl.to(shipment.position, {
-          x: targetX,
-          y: targetY,
-          duration: 2,
-          ease: "power2.inOut",
+        // 4. 경로를 따라 순차적으로 이동 애니메이션 실행
+        path.forEach((point, index) => {
+          // 첫 번째 지점(시작점)은 건너뜀 (이미 그 위치에 있음)
+          if (index === 0) return;
+
+          tl.to(shipment.position, {
+            x: point.x,
+            y: point.y,
+            duration: index === path.length - 1 ? 1.5 : 1, // 마지막 구간은 조금 더 천천히
+            ease: "power2.inOut",
+          });
         });
       }
     });
   }, [activeShipments, addBoxToCell, updateShipmentStage, removeShipment]);
 
   return (
-    <div ref={containerRef} className="w-full h-full flex items-center justify-center p-4 relative">
+    <div ref={containerRef} className="w-full h-full flex items-center justify-center p-4 relative overflow-hidden">
       {/* 2x2 격자 레이아웃 */}
       <div className="grid grid-cols-2 grid-rows-2 gap-4 w-full max-w-2xl aspect-square relative">
         {cells.map((cell) => (
