@@ -71,11 +71,14 @@ interface WarehouseState {
   removeBoxFromCell: (cellId: number) => Box | null;
   // 액션: 화물 이동 상태 업데이트
   updateShipmentPosition: (shipmentId: string, position: { x: number; y: number }) => void;
+  // 액션: 화물 이동 상태 업데이트
   updateShipmentStage: (shipmentId: string, stage: Shipment['stage']) => void;
   // 액션: 화물 제거 (출고 완료 후)
   removeShipment: (shipmentId: string) => void;
   // 액션: 누적 출고 수 증가
   incrementTotalOutgoing: () => void;
+  // 액션: 주문 처리 (Picking 시작)
+  processOrder: (order: { targetCellId: number; quantity: number; category: ItemCategory }) => void;
 }
 
 /**
@@ -198,6 +201,26 @@ export const useWarehouseStore = create<WarehouseState>((set) => ({
 
   incrementTotalOutgoing: () => {
     set((state) => ({ totalOutgoing: state.totalOutgoing + 1 }));
+  },
+  // 액션: 주문 처리 (Picking 시작)
+  processOrder: (order: { targetCellId: number; quantity: number; category: ItemCategory }) => {
+    const { removeBoxFromCell, addShipment } = useWarehouseStore.getState();
+    const timestamp = Date.now();
+
+    for (let i = 0; i < order.quantity; i++) {
+      const removedBox = removeBoxFromCell(order.targetCellId);
+      
+      if (removedBox) {
+        const shipment: Shipment = {
+          id: `ship-out-${timestamp}-${i}`,
+          box: removedBox,
+          stage: 'picking',
+          position: { x: 0, y: 0 }, // 셀의 위치에서 시작해야 함 (실제 좌표 계산 필요)
+          targetCellId: order.targetCellId,
+        };
+        addShipment(shipment);
+      }
+    }
   },
 }));
 
