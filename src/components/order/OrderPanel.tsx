@@ -37,7 +37,7 @@ export const OrderPanel: React.FC = () => {
       replenishStock(category, needed);
 
       // 입고 애니메이션이 진행될 시간을 확보한 후 주문 처리 (약 2.5초 후)
-      // 실제 운영 환경에서는 입고 완료 이벤트를 구독해야 하지만, 
+      // 실제 운영 환경에서는 입고 완료 이벤트를 구독해야 하지만,
       // 시뮬레이션 특성상 지연 시간을 두어 시각적 흐름을 구현합니다.
       setTimeout(() => {
         processOrder({
@@ -61,27 +61,29 @@ export const OrderPanel: React.FC = () => {
   };
 
   return (
-    <div className="absolute bottom-8 right-8 bg-white/70 backdrop-blur-xl p-6 rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.15)] border border-white/40 w-80 transition-all hover:shadow-[0_25px_60px_rgba(0,0,0,0.2)]">
-      <div className="flex items-center gap-2 mb-6">
-        <span className="text-2xl">📦</span>
-        <h2 className="text-xl font-extrabold text-slate-800 tracking-tight">주문 입력</h2>
+    <div className="absolute bottom-8 right-8 bg-white/60 backdrop-blur-2xl p-6 rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.1)] border border-white/50 w-80 transition-all duration-500 hover:shadow-[0_30px_60px_rgba(0,0,0,0.15)]">
+      <div className="flex items-center gap-3 mb-7">
+        <div className="p-2 bg-indigo-100 rounded-xl">
+          <span className="text-xl">📦</span>
+        </div>
+        <h2 className="text-xl font-black text-slate-800 tracking-tight">주문 입력</h2>
       </div>
 
-      <div className="space-y-5">
+      <div className="space-y-6">
         {/* 품목 선택 섹션 */}
-        <div className="space-y-2">
-          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">
+        <div className="space-y-3">
+          <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-[0.1em] ml-1">
             품목 카테고리
           </label>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-3">
             {(["crops", "seafood"] as ItemCategory[]).map((cat) => (
               <button
                 key={cat}
                 onClick={() => setCategory(cat)}
-                className={`py-2.5 rounded-xl text-sm font-semibold transition-all ${
+                className={`py-3 rounded-2xl text-sm font-bold transition-all duration-300 ${
                   category === cat
-                    ? "bg-blue-600 text-white shadow-md shadow-blue-200 scale-[1.02]"
-                    : "bg-white/50 text-slate-600 hover:bg-white border border-slate-200"
+                    ? "bg-indigo-600 text-white shadow-lg shadow-indigo-200 scale-[1.02]"
+                    : "bg-white/50 text-slate-600 hover:bg-white border border-slate-200/50"
                 }`}
               >
                 {cat === "crops" ? "🌾 농작물" : "🐟 수산물"}
@@ -91,23 +93,28 @@ export const OrderPanel: React.FC = () => {
         </div>
 
         {/* 수량 조절 섹션 */}
-        <div className="space-y-2">
-          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">
-            주문 수량 ({quantity} 박스)
-          </label>
-          <input 
-            type="range" 
-            min="1" 
-            max="50" 
-            step="1"
-            value={quantity}
-            onChange={(e) => setQuantity(Number(e.target.value))}
-            className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
-          />
-          <div className="flex justify-between text-[10px] font-bold text-slate-400 px-1">
-            <span>1</span>
-            <span>25</span>
-            <span>50</span>
+        <div className="space-y-3">
+          <div className="flex justify-between items-end ml-1">
+            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-[0.1em]">
+              주문 수량
+            </label>
+            <span className="text-sm font-black text-indigo-600">{quantity} <span className="text-xs font-medium text-slate-400">박스</span></span>
+          </div>
+          <div className="relative pt-2">
+            <input 
+              type="range" 
+              min="1" 
+              max="50" 
+              step="1"
+              value={quantity}
+              onChange={(e) => setQuantity(Number(e.target.value))}
+              className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
+            />
+            <div className="flex justify-between text-[10px] font-bold text-slate-400 mt-2 px-0.5">
+              <span>1</span>
+              <span>25</span>
+              <span>50</span>
+            </div>
           </div>
         </div>
 
@@ -115,10 +122,10 @@ export const OrderPanel: React.FC = () => {
         <button 
           onClick={handleOrder}
           disabled={isSubmitting}
-          className={`w-full py-4 text-white rounded-2xl font-bold text-lg transition-all transform active:scale-95 shadow-lg ${
+          className={`w-full py-4 text-white rounded-2xl font-black text-lg transition-all duration-300 transform active:scale-[0.97] shadow-xl ${
             isSubmitting 
-              ? "bg-slate-400 cursor-not-allowed shadow-none" 
-              : "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-blue-200"
+              ? "bg-slate-300 cursor-not-allowed shadow-none" 
+              : "bg-slate-800 hover:bg-slate-700 shadow-slate-200"
           }`}
         >
           {isSubmitting ? (
@@ -135,4 +142,3 @@ export const OrderPanel: React.FC = () => {
     </div>
   );
 };
-
