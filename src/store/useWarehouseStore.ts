@@ -79,6 +79,8 @@ interface WarehouseState {
   incrementTotalOutgoing: () => void;
   // 액션: 주문 처리 (Picking 시작)
   processOrder: (order: { targetCellId: number; quantity: number; category: ItemCategory }) => void;
+  // 액션: 재고 부족 시 추가 입고 (Replenishment)
+  replenishStock: (category: ItemCategory, amount: number) => void;
 }
 
 /**
@@ -220,6 +222,28 @@ export const useWarehouseStore = create<WarehouseState>((set) => ({
         };
         addShipment(shipment);
       }
+    }
+  },
+  // 액션: 재고 부족 시 추가 입고 (Replenishment)
+  replenishStock: (category: ItemCategory, amount: number) => {
+    const { addShipment } = useWarehouseStore.getState();
+    const timestamp = Date.now();
+
+    for (let i = 0; i < amount; i++) {
+      const newBox: Box = {
+        id: `replenish-${timestamp}-${i}`,
+        category: category,
+        temperature: category === 'seafood' ? 'frozen' : 'chilled',
+        createdAt: timestamp,
+      };
+
+      const shipment: Shipment = {
+        id: `ship-in-${timestamp}-${i}`,
+        box: newBox,
+        stage: 'incoming',
+        position: { x: -50, y: 200 }, // 화면 왼쪽 밖에서 시작
+      };
+      addShipment(shipment);
     }
   },
 }));
