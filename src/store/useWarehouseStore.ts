@@ -37,6 +37,7 @@ export interface Shipment {
   box: Box;
   stage: 'incoming' | 'storage' | 'picking' | 'packing' | 'outgoing';
   position: { x: number; y: number };
+  targetCellId?: number; // 피킹할 셀 또는 입고될 셀의 ID
 }
 
 /**

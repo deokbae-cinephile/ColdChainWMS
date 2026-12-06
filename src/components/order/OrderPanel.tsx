@@ -27,11 +27,13 @@ export const OrderPanel: React.FC = () => {
 
     // 주문 시뮬레이션을 위해 약간의 지연을 줌
     setTimeout(() => {
-      // 주문 수량만큼의 박스 데이터를 배열로 생성 (배치 처리 준비)
+      const timestamp = Date.now();
+      
+      // 1. 주문 수량만큼의 박스 데이터를 생성 (incoming 단계)
       const newShipments = Array.from({ length: quantity }, (_, i) => {
-        const timestamp = Date.now();
         const boxId = `box-${timestamp}-${i}`;
         const shipmentId = `ship-${timestamp}-${i}`;
+        const targetCellId = 0;
 
         return {
           id: shipmentId,
@@ -42,13 +44,20 @@ export const OrderPanel: React.FC = () => {
             createdAt: timestamp,
           },
           stage: 'incoming' as const,
-          position: { x: -50, y: 200 }, // 화면 왼쪽 밖에서 시작
+          position: { x: -50, y: 200 },
+          targetCellId: targetCellId,
         };
       });
 
-      // 스토어에 배치(Batch)로 한 번에 추가하여 렌더링 최적화
-      addShipments(newShipments);
+      // 2. (시뮬레이션용) 주문 시점에 셀에서 박스를 미리 빼두는 로직
+      // 실제로는 재고가 있는 셀을 찾아야 하지만, 여기서는 0번 셀을 가정함.
+      // 실제 구현 시에는 이 작업을 별도의 액션으로 분리하여 호출하는 것이 좋음.
+      // 일단 시뮬레이션 흐름을 위해 addShipments 호출 시점에 맞춰 처리.
+      // (실제 구현 시에는 주문 완료 시점에 Picking을 위해 박스를 추출해야 함)
+      // 현재는 incoming 단계만 구현되어 있으므로, order flow 완성을 위해 다음 단계인 
+      // Picking 단계로 진입하는 로직을 추후 구현할 예정.
 
+      addShipments(newShipments);
       setIsSubmitting(false);
     }, 300);
   };

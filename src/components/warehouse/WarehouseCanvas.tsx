@@ -22,47 +22,101 @@ export const WarehouseCanvas: React.FC = () => {
   // 애니메이션 엔진
   useEffect(() => {
     activeShipments.forEach((shipment) => {
-      // 입고(incoming) 단계인 경우에만 애니메이션 실행
+      const container = containerRef.current;
+      if (!container) return;
+
+      // 1. 입고(incoming) 단계: 화면 밖 -> 셀
       if (shipment.stage === 'incoming') {
-        // 목적지 셀 ID 결정 (현재는 0번으로 고정되어 있으나, 향후 shipment.targetCellId 등으로 확장 가능)
-        const targetCellId = 0; 
+        const targetCellId = shipment.targetCellId ?? 0; 
         const targetCellElement = cellRefs.current.get(targetCellId);
         
-        if (!targetCellElement || !containerRef.current) return;
+        if (!targetCellElement) return;
 
-        // 1. 목적지 셀의 중심 좌표 계산
-        const targetPos = getCenterPosition(targetCellElement, containerRef.current);
-        // 시작 위치 (현재 shipment.position)
+        const targetPos = getCenterPosition(targetCellElement, container);
         const startPos = { x: shipment.position.x, y: shipment.position.y };
-
-        // 2. 경로 생성 (L자형)
         const path = calculatePath(startPos, targetPos);
 
-        // 3. GSAP 타임라인 생성
         const tl = gsap.timeline({
           onComplete: () => {
-            // 도착 시 셀에 박스 추가 및 상태 업데이트
             addBoxToCell(targetCellId, shipment.box);
             updateShipmentStage(shipment.id, 'storage');
             removeShipment(shipment.id);
           }
         });
 
-        // 4. 경로를 따라 순차적으로 이동 애니메이션 실행
         path.forEach((point, index) => {
-          // 첫 번째 지점(시작점)은 건너뜀 (이미 그 위치에 있음)
           if (index === 0) return;
-
           tl.to(shipment.position, {
             x: point.x,
             y: point.y,
-            duration: index === path.length - 1 ? 1.5 : 1, // 마지막 구간은 조금 더 천천히
+            duration: index === path.length - 1 ? 1.5 : 1,
             ease: "power2.inOut",
           });
         });
       }
+
+      // 2. 출고 시퀀스 (Picking -> Packing -> Outgoing)
+      else if (shipment.stage === 'picking' || shipment.stage === 'packing' || shipment.stage === 'outgoing') {
+        const packingPoint = { x: container.clientWidth / 2, y: container.clientHeight * 0.8 }; 
+        
+        if (shipment.stage === 'picking') {
+          const currentCellElement = cellRefs.current.get(shipment.targetCellId ?? 0);
+          if (!currentCellElement) return;
+
+          const startPos = getCenterPosition(currentCellElement, container);
+          const startPosActual = { x: shipment.position.x, y: shipment.position.y };
+          const path = calculatePath(startPosActual, packingPoint);
+
+          const tl = gsap.timeline({
+            onComplete: () => {
+              updateShipmentStage(shipment.id, 'packing');
+            }
+          });
+
+          path.forEach((point, index) => {
+            if (index === 0) return;
+            tl.to(shipment.position, {
+              x: point.x,
+              y: point.y,
+              duration: 1,
+              ease: "power2.inOut",
+            });
+          });
+        } 
+        else if (shipment.stage === 'packing') {
+          const tl = gsap.timeline({
+            delay: 0.5,
+            onComplete: () => {
+              updateShipmentStage(shipment.id, 'outgoing');
+            }
+          });
+          tl.to(shipment.position, {
+            x: packingPoint.x + (Math.random() * 20 - 10),
+            y: packingPoint.y + (Math.random() * 20 - 10),
+            duration: 0.5,
+            ease: "sine.inOut"
+          });
+        }
+        else if (shipment.stage === 'outgoing') {
+          const targetPos = { x: container.clientWidth + 100, y: container.clientHeight + 100 };
+          
+          const tl = gsap.timeline({
+            onComplete: () => {
+              // 최종 완료 처리
+            }
+          });
+
+          tl.to(shipment.position, {
+            x: targetPos.x,
+            y: targetPos.y,
+            duration: 1.5,
+            ease: "power2.in",
+          });
+        }
+      }
     });
   }, [activeShipments, addBoxToCell, updateShipmentStage, removeShipment]);
+
 
   return (
     <div ref={containerRef} className="w-full h-full flex items-center justify-center p-4 relative overflow-hidden">
@@ -77,7 +131,7 @@ export const WarehouseCanvas: React.FC = () => {
             }}
           >
             <Cell cell={cell} />
-          </div>
+          </div >
         ))}
 
         {/* 이동 중인 화물들을 렌더링하는 레이어 */}
