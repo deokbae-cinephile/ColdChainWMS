@@ -1,5 +1,7 @@
 # Cold Chain WMS
 
+![Main Screenshot](./public/logo.png)
+
 입고 → 보관 → 피킹 → 패킹 → 출고의 화물 흐름을 단일 화면에서 실시간으로 시각화하는 콜드 체인 창고 관리 서비스입니다.
 
 ## 목차
@@ -7,7 +9,6 @@
 - [기술 스택](#기술-스택)
 - [프로젝트 구조](#프로젝트-구조)
 - [개발 환경 설정](#개발-환경-설정)
-- [스크립트 명령어](#스크립트-명령어)
 - [관련 문서](#관련-문서)
 
 ## 주요 기능
@@ -17,7 +18,7 @@
 - **주문 및 출고 시스템**: 품목별 주문 입력 및 재고 부족 시 자동 추가 입고 프로세스
 
 ## 기술 스택
-- **프레임워크:** Next.js 15 (App Router)
+- **프레임워크:** Next.js 16 (App Router)
 - **상태 관리:** Zustand
 - **애니메이션:** GSAP
 - **스타일:** Tailwind CSS
@@ -51,16 +52,6 @@ pnpm dev
 # 프로젝트 빌드
 pnpm build
 ```
-
-## 스크립트 명령어
-| 명령어 | 설명 |
-| :--- | :--- |
-| `pnpm dev` | 로컬 개발 서버 실행 (`http://localhost:3000`) |
-| `pnpm build` | 프로덕션 빌드 생성 |
-| `pnpm lint` | ESLint 코드 스타일 검사 |
-| `pnpm typecheck` | TypeScript 정적 타입 검사 |
-| `pnpm test` | 단위 테스트 실행 |
-| `pnpm test:e2e` | E2E 테스트 실행 |
 
 ## 관련 문서
 - [로드맵 및 WBS (ROADMAP.md)](./docs/ROADMAP.md)
