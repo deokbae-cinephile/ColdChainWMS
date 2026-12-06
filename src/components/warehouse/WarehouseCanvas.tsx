@@ -11,7 +11,7 @@ import { getCenterPosition, calculatePath } from "@/utils/geometry";
  * WarehouseCanvas: 창고의 셀과 화물 이동 경로가 시각화되는 메인 캔버스 영역입니다.
  */
 export const WarehouseCanvas: React.FC = () => {
-  const { cells, activeShipments, initWarehouse, addBoxToCell, updateShipmentStage, removeShipment } = useWarehouseStore();
+  const { cells, activeShipments, initWarehouse, addBoxToCell, updateShipmentStage, removeShipment, incrementTotalOutgoing } = useWarehouseStore();
   const containerRef = useRef<HTMLDivElement>(null);
   const cellRefs = useRef<Map<number, HTMLDivElement>>(new Map());
 
@@ -103,6 +103,8 @@ export const WarehouseCanvas: React.FC = () => {
           const tl = gsap.timeline({
             onComplete: () => {
               // 최종 완료 처리
+              incrementTotalOutgoing();
+              removeShipment(shipment.id);
             }
           });
 
@@ -115,7 +117,7 @@ export const WarehouseCanvas: React.FC = () => {
         }
       }
     });
-  }, [activeShipments, addBoxToCell, updateShipmentStage, removeShipment]);
+  }, [activeShipments, addBoxToCell, updateShipmentStage, removeShipment, incrementTotalOutgoing]);
 
 
   return (
